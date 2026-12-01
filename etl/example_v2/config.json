@@ -66,7 +66,7 @@
         },
         {
             "id":"tran_per_gene",
-            "target_column":"coding_stats.coding_transcripts_per_gene",
+            "target_column":"coding_stats_coding_transcripts_per_gene",
             "label":"Min",
             "title":"Coding Transcripts Per Gene",
             "type" : "range",
