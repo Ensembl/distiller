@@ -17,6 +17,7 @@ import { panelStyles } from '../../styles/panel-styles';
 import type { ConfigStore } from '../../state/config-store';
 import type { QueryStore } from '../../state/query-store';
 import type { TableColumn } from '../../types/data-table';
+import type { FilterGroup } from '../../types/filters';
 
 @customElement('ens-data-distiller-panel-top')
 export class TopPanel extends LitElement {
@@ -247,6 +248,19 @@ export class TopPanel extends LitElement {
     });
   }
 
+  #onTextFilterChange(filterId: string, type: 'match' | 'regex', value: string) {
+    if (!value) {
+      this.queryStore.actions.removeFilter(filterId);
+      return;
+    }
+
+    this.queryStore.actions.setFilter({
+      type,
+      id: filterId,
+      value
+    });
+  }
+
   #onSelectAll() {
     if (this.isShowingColumnsList) {
       const columnIds = this.configStore.state.columns.map(column => column.id);
@@ -283,6 +297,23 @@ export class TopPanel extends LitElement {
     const filterGroup = filterGroups.find(group => group.id === selectedFilterGroupId);
 
     return filterGroup?.filters.find(filter => filter.id === selectedFilterId);
+  }
+
+  #getAppliedFiltersCount(filterGroup: FilterGroup) {
+    const selectedFilters = this.queryStore.state.selectedFilters;
+    let count = 0;
+
+    for (const filter of filterGroup.filters) {
+      const selectedFilter = selectedFilters[filter.id];
+
+      if (selectedFilter?.type === 'fixed_list') {
+        count += selectedFilter.options.length;
+      } else if (selectedFilter) {
+        count++;
+      }
+    }
+
+    return count;
   }
 
   #onSearchChange(event: Event) {
@@ -325,14 +356,20 @@ export class TopPanel extends LitElement {
         <div class="sidebar-navigation">
           ${filterGroups.map(group => {
             const isSelected = !this.isShowingColumnsList && group.id === selectedFilterGroupId;
+            const appliedFiltersCount = this.#getAppliedFiltersCount(group);
             return html `
-              <ens-text-button
-                @click=${() => this.#onFilterGroupChange(group.id)}
-                class=${isSelected ? 'active' : nothing as unknown as string}
-                ?disabled=${isSelected}
-              >
-                ${group.label}
-              </ens-text-button>          
+              <div class="sidebar-navigation-item">
+                <ens-text-button
+                  @click=${() => this.#onFilterGroupChange(group.id)}
+                  class=${isSelected ? 'active' : nothing as unknown as string}
+                  ?disabled=${isSelected}
+                >
+                  ${group.label}
+                </ens-text-button>
+                <ens-data-distiller-circle-counter ?dimmed=${appliedFiltersCount === 0}>
+                  ${appliedFiltersCount}
+                </ens-data-distiller-circle-counter>
+              </div>
             `;
           })}
           <div class="sidebar-navigation-item">
@@ -359,7 +396,7 @@ export class TopPanel extends LitElement {
     if (!filterGroups.length && loadingStatus === 'loading') {
       return 'Loading...';
     }
-    if (!filterGroups.length) {
+    if (!filterGroups.length && !this.isShowingColumnsList) {
       return null;
     }
 
@@ -452,15 +489,29 @@ export class TopPanel extends LitElement {
         ></ens-data-distiller-fixed-list-filter>
       `;    
     } else if (filter.type === 'match') {
+      const selectedFilter = this.queryStore.state.selectedFilters[filter.id];
+      const value = selectedFilter?.type === 'match'
+        ? selectedFilter.value
+        : '';
+
       return html`
         <ens-data-distiller-match-string-filter
           .filterData=${filter}
+          .value=${value}
+          @change=${(event: CustomEvent<string>) => this.#onTextFilterChange(filter.id, 'match', event.detail)}
         ></ens-data-distiller-match-string-filter>
       `;
     } else if (filter.type === 'regex') {
+      const selectedFilter = this.queryStore.state.selectedFilters[filter.id];
+      const value = selectedFilter?.type === 'regex'
+        ? selectedFilter.value
+        : '';
+
       return html`
         <ens-data-distiller-regex-filter
           .filterData=${filter}
+          .value=${value}
+          @change=${(event: CustomEvent<string>) => this.#onTextFilterChange(filter.id, 'regex', event.detail)}
         ></ens-data-distiller-regex-filter>
       `;
     } else if (filter.type === 'range') {

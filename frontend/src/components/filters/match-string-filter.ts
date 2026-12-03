@@ -21,6 +21,18 @@ export class MatchStringFilter extends LitElement {
   @property({ type: Object })
   filterData: MatchStringFilterType | null = null;
 
+  @property({ type: String })
+  value = '';
+
+  onChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+
+    const outgoingEvent = new CustomEvent('change', {
+      detail: target.value.trim()
+    });
+    this.dispatchEvent(outgoingEvent);
+  }
+
   render() {
     if (!this.filterData) {
       return null;
@@ -30,6 +42,8 @@ export class MatchStringFilter extends LitElement {
       <ens-input
         appearance="shaded"
         .label=${this.filterData.label}
+        .value=${this.value}
+        @change=${this.onChange}
       ></ens-input>
     `;
   }
