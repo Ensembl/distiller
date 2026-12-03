@@ -130,6 +130,7 @@ export class BottomPanel extends LitElement {
       return;
     }
 
+    const selectedFiltersSnapshot = JSON.stringify(selectedFilters);
     let tableData: TableData | null = null;
     let isError = false;
 
@@ -150,7 +151,8 @@ export class BottomPanel extends LitElement {
     const isCurrentQuery = datasetId === this.configStore.state.selectedDatasetId
       && page === this.queryStore.state.page
       && perPage === this.queryStore.state.perPage
-      && orderBy === this.queryStore.state.orderBy;
+      && orderBy === this.queryStore.state.orderBy
+      && selectedFiltersSnapshot === JSON.stringify(this.queryStore.state.selectedFilters);
 
     if (isCurrentQuery) {
       this.tableData = tableData;
