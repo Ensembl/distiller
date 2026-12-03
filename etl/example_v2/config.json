@@ -106,6 +106,24 @@
             "url":"https://www.ensembl.org/genome/{}"
         },
         {
+            "name":"common_name",
+            "sortable":true
+        },
+        {
+            "name":"scientific_name",
+            "sortable":true
+        },
+        {
+            "name":"assembly_stats_contig_n50",
+            "label":"Contig N50",
+            "sortable":true
+        },
+        {
+            "name":"assembly_stats_gc_percentage",
+            "label":"% GC",
+            "sortable":true
+        },
+        {
             "name":"organism_id",
             "hidden": true
         },
