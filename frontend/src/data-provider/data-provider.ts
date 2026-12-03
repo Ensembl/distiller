@@ -1,6 +1,6 @@
+import type { SelectedFilters } from '../state/query-store';
 import type { Dataset, DatasetConfig } from '../types/dataset';
 import type { OrderBy, TableColumn, TableData } from '../types/data-table';
-import type { SelectedFilters } from '../state/query-store';
 
 export const fetchDatasets = async ({
   apiBaseUrl
