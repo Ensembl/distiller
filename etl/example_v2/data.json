@@ -1,0 +1,20 @@
+[
+    {
+        "name": "example_v2",
+        "path": "example_v2/pop-stats.csv",
+        "create_columns": [
+            {
+                "name": "example_region",
+                "command": "split(location,':')[1]",
+            },
+            {
+                "name": "example_start",
+                "command": "split(split(location,':')[2],'-')[1]",
+            },
+            {
+                "name": "example_stop",
+                "command": "split(split(location,':')[2],'-')[2]",
+            },
+        ],
+    },
+]
