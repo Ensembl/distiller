@@ -64,6 +64,10 @@ export class BottomPanel extends LitElement {
         font-weight: var(--font-weight-light);
       }
 
+      .error {
+        color: var(--color-red);
+      }
+
       .initial-content {
         --icon-button-height: 20px;
         --icon-button-width: 20px;
@@ -89,6 +93,9 @@ export class BottomPanel extends LitElement {
   @state()
   tableData: TableData | null = null;
 
+  @state()
+  isError = false;
+
   queryStoreSubscription: ReturnType<QueryStore['subscribe']> | null = null;
 
   connectedCallback() {
@@ -104,7 +111,9 @@ export class BottomPanel extends LitElement {
   #subscribeToQueryStore() {
     this.queryStoreSubscription = this.queryStore.subscribe((stateChange) => {
       const trackedKeys = ['selectedColumnIds', 'page', 'perPage', 'orderBy'];
-      if (trackedKeys.includes(stateChange.key as string)) {
+      const isSelectedFilterChange = stateChange.target === this.queryStore.state.selectedFilters;
+
+      if (isSelectedFilterChange || trackedKeys.includes(stateChange.key as string)) {
         this.#fetchRecords();
       }
     });
@@ -113,28 +122,39 @@ export class BottomPanel extends LitElement {
   async #fetchRecords() {
     const apiBaseUrl = this.configStore.state.apiBaseUrl;
     const datasetId = this.configStore.state.selectedDatasetId;
-    const { selectedColumnIds, page, perPage, orderBy } = this.queryStore.state;
+    const { selectedColumnIds, page, perPage, orderBy, selectedFilters } = this.queryStore.state;
 
     if (!datasetId || !selectedColumnIds.length) {
       this.tableData = null;
+      this.isError = false;
       return;
     }
 
-    const tableData = await fetchRecords({
-      apiBaseUrl,
-      datasetId,
-      columnIds: selectedColumnIds,
-      page,
-      perPage,
-      orderBy
-    });
+    let tableData: TableData | null = null;
+    let isError = false;
 
-    const isCurrentQuery = page === this.queryStore.state.page
+    try {
+      tableData = await fetchRecords({
+        apiBaseUrl,
+        datasetId,
+        columnIds: selectedColumnIds,
+        page,
+        perPage,
+        orderBy,
+        selectedFilters
+      });
+    } catch {
+      isError = true;
+    }
+
+    const isCurrentQuery = datasetId === this.configStore.state.selectedDatasetId
+      && page === this.queryStore.state.page
       && perPage === this.queryStore.state.perPage
       && orderBy === this.queryStore.state.orderBy;
 
     if (isCurrentQuery) {
       this.tableData = tableData;
+      this.isError = isError;
     }
   }
 
@@ -154,6 +174,10 @@ export class BottomPanel extends LitElement {
   }
 
   render() {
+    if (this.isError) {
+      return this.renderError();
+    }
+
     if (!this.tableData) {
       return this.renderInitial();
     }
@@ -180,7 +204,10 @@ export class BottomPanel extends LitElement {
           </tbody>
         </table>
       </div>
-      <ens-data-distiller-action-buttons></ens-data-distiller-action-buttons>
+      <ens-data-distiller-action-buttons
+        .configStore=${this.configStore}
+        .queryStore=${this.queryStore}
+      ></ens-data-distiller-action-buttons>
     `;
   }
 
@@ -203,6 +230,13 @@ export class BottomPanel extends LitElement {
         <ens-download-button disabled></ens-download-button>
         <span>Select to download</span>
       </div>
+      <ens-data-distiller-action-buttons inert></ens-data-distiller-action-buttons>
+    `;
+  }
+
+  renderError() {
+    return html`
+      <p class="error">There has been an error retrieving the data.</p>
       <ens-data-distiller-action-buttons inert></ens-data-distiller-action-buttons>
     `;
   }
