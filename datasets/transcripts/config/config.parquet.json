@@ -1,0 +1,345 @@
+{
+    "info": {
+        "id": "transcript_view",
+        "name": "Transcript dataset",
+        "source": "transcripts",
+        "url_name": "transcripts",
+        "include_remaining_columns": true
+    },
+    "filters": [
+        {
+            "id": "species_scientific_name",
+            "target_column": "t_organism_scientific_name",
+            "label": "t_organism_scientific_name",
+            "title": "Species",
+            "type": "fixed_list"
+        },
+        {
+            "id": "genome",
+            "target_column": "t_genome_uuid",
+            "label": "concat(t_organism_scientific_name, ' - ', t_assembly_accession_id)",
+            "title": "Genome",
+            "type": "fixed_list"
+        },
+        {
+            "id": "taxon",
+            "target_column": "t_species_taxon_id",
+            "title": "Taxon ID",
+            "type": "match",
+            "label": "Taxon ID",
+            "example": "9606"
+        },
+        {
+            "id": "stable_id",
+            "target_column": "t_stable_id",
+            "title": "Transcript stable ID",
+            "type": "match",
+            "label": "Transcript stable ID",
+            "example": "ENSOART00000003569.1"
+        },
+        {
+            "id": "unversioned_stable_id",
+            "target_column": "t_unversioned_stable_id",
+            "title": "Unversioned transcript stable ID",
+            "type": "match",
+            "label": "Unversioned transcript stable ID",
+            "example": "ENSOART00000003569"
+        },
+        {
+            "id": "gene_id",
+            "target_column": "t_gene_id",
+            "title": "Parent gene ID",
+            "type": "match",
+            "label": "Parent gene ID",
+            "example": "ENSOARG00000003290.1"
+        },
+        {
+            "id": "transcript_symbol",
+            "target_column": "t_symbol",
+            "title": "Transcript symbol",
+            "type": "match",
+            "label": "Transcript symbol"
+        },
+        {
+            "id": "transcript_biotype",
+            "target_column": "t_so_term",
+            "label": "t_so_term",
+            "title": "Transcript biotype",
+            "type": "fixed_list"
+        },
+        {
+            "id": "canonical",
+            "target_column": "t_canonical_status",
+            "label": "t_canonical_status",
+            "title": "Canonical status",
+            "type": "fixed_list"
+        },
+        {
+            "id": "region_name",
+            "target_column": "t_slice_region_name",
+            "title": "Region name",
+            "type": "match",
+            "label": "Region name",
+            "example": "X"
+        },
+        {
+            "id": "topology",
+            "target_column": "t_slice_region_topology",
+            "label": "t_slice_region_topology",
+            "title": "Region topology",
+            "type": "fixed_list"
+        },
+        {
+            "id": "strand",
+            "target_column": "t_slice_strand_code",
+            "label": "t_slice_strand_code",
+            "title": "Strand",
+            "type": "fixed_list"
+        },
+        {
+            "id": "location",
+            "target_column": "location",
+            "title": "Genomic location",
+            "type": "regex",
+            "example": "1:100-10000",
+            "regex": "(?P<region>[^:]+):(?P<start>\\d+)-(?P<end>\\d+)",
+            "extras": {
+                "fields": [
+                    {
+                        "column": "t_slice_region_name",
+                        "regex_name": "region",
+                        "match": "="
+                    },
+                    {
+                        "column": "t_slice_location_end",
+                        "regex_name": "start",
+                        "match": ">="
+                    },
+                    {
+                        "column": "t_slice_location_start",
+                        "regex_name": "end",
+                        "match": "<="
+                    }
+                ]
+            },
+            "label": "Genomic location"
+        }
+    ],
+    "filter_groups": [
+        {
+            "group_id": "genomes",
+            "group_label": "Genomes",
+            "filters": [
+                {
+                    "id": "species_scientific_name"
+                },
+                {
+                    "id": "genome"
+                },
+                {
+                    "id": "taxon"
+                }
+            ]
+        },
+        {
+            "group_id": "transcripts",
+            "group_label": "Transcript filters",
+            "filters": [
+                {
+                    "id": "stable_id"
+                },
+                {
+                    "id": "unversioned_stable_id"
+                },
+                {
+                    "id": "gene_id"
+                },
+                {
+                    "id": "transcript_symbol"
+                },
+                {
+                    "id": "transcript_biotype"
+                },
+                {
+                    "id": "canonical"
+                }
+            ]
+        },
+        {
+            "group_id": "genomic_location",
+            "group_label": "Genomic location",
+            "filters": [
+                {
+                    "id": "region_name"
+                },
+                {
+                    "id": "topology"
+                },
+                {
+                    "id": "strand"
+                },
+                {
+                    "id": "location"
+                }
+            ]
+        }
+    ],
+    "columns": [
+        {
+            "name": "t_stable_id",
+            "label": "Transcript stable ID"
+        },
+        {
+            "name": "t_unversioned_stable_id",
+            "label": "Unversioned transcript stable ID"
+        },
+        {
+            "name": "t_version",
+            "label": "Transcript version"
+        },
+        {
+            "name": "t_symbol",
+            "label": "Transcript symbol"
+        },
+        {
+            "name": "t_gene_id",
+            "label": "Parent gene ID"
+        },
+        {
+            "name": "t_description",
+            "label": "Transcript description"
+        },
+        {
+            "name": "t_so_term",
+            "label": "Transcript biotype"
+        },
+        {
+            "name": "t_canonical_status",
+            "label": "Canonical status"
+        },
+        {
+            "name": "t_organism_scientific_name",
+            "label": "Species"
+        },
+        {
+            "name": "t_assembly_accession_id",
+            "label": "Assembly accession"
+        },
+        {
+            "name": "t_slice_region_name",
+            "label": "Region name"
+        },
+        {
+            "name": "t_slice_location_start",
+            "label": "Genomic start (bp)"
+        },
+        {
+            "name": "t_slice_location_end",
+            "label": "Genomic end (bp)"
+        },
+        {
+            "name": "t_slice_strand_code",
+            "label": "Strand"
+        },
+        {
+            "name": "t_length",
+            "label": "Spliced cDNA length (bp)"
+        },
+        {
+            "name": "t_slice_location_length",
+            "label": "Genomic span (bp)"
+        },
+        {
+            "name": "t_exon_count",
+            "label": "Exon count"
+        },
+        {
+            "name": "t_intron_count",
+            "label": "Intron count"
+        },
+        {
+            "name": "t_relative_location_start",
+            "label": "Start relative to gene (bp)"
+        },
+        {
+            "name": "t_relative_location_end",
+            "label": "End relative to gene (bp)"
+        },
+        {
+            "name": "t_relative_location_length",
+            "label": "Gene-relative span (bp)"
+        },
+        {
+            "name": "t_tsl",
+            "label": "Transcript support level"
+        },
+        {
+            "name": "t_appris",
+            "label": "APPRIS annotation"
+        },
+        {
+            "name": "t_gencode_basic",
+            "label": "GENCODE basic"
+        },
+        {
+            "name": "t_mane_type",
+            "label": "MANE type"
+        },
+        {
+            "name": "t_mane_id",
+            "label": "MANE RefSeq transcript ID"
+        },
+        {
+            "name": "t_sequence_checksum",
+            "label": "cDNA sequence checksum"
+        },
+        {
+            "name": "t_slice_region_topology",
+            "label": "Region topology"
+        },
+        {
+            "name": "t_slice_region_sequence_checksum",
+            "label": "Region sequence checksum"
+        },
+        {
+            "name": "t_species_taxon_id",
+            "label": "Taxon ID"
+        },
+        {
+            "name": "t_genome_uuid",
+            "label": "Genome UUID"
+        },
+        {
+            "name": "t_type",
+            "label": "Feature type"
+        },
+        {
+            "name": "t_slice_default",
+            "label": "Default slice"
+        },
+        {
+            "name": "t_slice_strand_value",
+            "label": "Strand value"
+        },
+        {
+            "name": "t_canonical",
+            "label": "Canonical flag (source)"
+        },
+        {
+            "name": "t_gene_foreign_key",
+            "hidden": true
+        },
+        {
+            "name": "t_slice_region_id",
+            "hidden": true
+        },
+        {
+            "name": "t_external_references",
+            "hidden": true
+        },
+        {
+            "name": "genome_uuid",
+            "hidden": true
+        }
+    ]
+}

@@ -1,4 +1,5 @@
 import os
+from glob import glob
 from typing import Any
 
 from .models import SUPPORTED_FILTERS
@@ -66,5 +67,7 @@ def validate_config(config: dict[str, Any], schema: dict[str, Any]) -> None:
 def validate_dataset(datasets: list[dict[str, Any]], schema: dict[str, Any]) -> None:
     validate(instance=datasets, schema=schema)
     for dataset in datasets:
-        if not os.path.exists(dataset["path"]):
+        path = dataset["path"]
+        paths = [path] if os.path.isfile(path) else glob(path)
+        if not paths or not all(os.path.isfile(match) for match in paths):
             raise ConfigError(f"Unable to access {dataset['path']}")

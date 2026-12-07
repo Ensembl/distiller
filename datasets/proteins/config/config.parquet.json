@@ -1,0 +1,118 @@
+{
+    "info": {
+        "id": "protein_view",
+        "name": "Protein dataset",
+        "source": "proteins",
+        "url_name": "proteins",
+        "include_remaining_columns": true
+    },
+    "filters": [
+        {
+            "id": "species_scientific_name",
+            "target_column": "p_organism_scientific_name",
+            "label": "p_organism_scientific_name",
+            "title": "Species",
+            "type": "fixed_list"
+        },
+        {
+            "id": "genome",
+            "target_column": "p_genome_uuid",
+            "label": "concat(p_organism_scientific_name, ' - ', p_assembly_accession_id)",
+            "title": "Genome",
+            "type": "fixed_list"
+        },
+        {
+            "id": "assembly",
+            "target_column": "p_assembly_accession_id",
+            "label": "p_assembly_accession_id",
+            "title": "Assembly accession",
+            "type": "fixed_list"
+        },
+        {
+            "id": "taxon",
+            "target_column": "p_species_taxon_id",
+            "label": "Taxon ID",
+            "title": "Taxon ID",
+            "type": "match"
+        },
+        {
+            "id": "stable_id",
+            "target_column": "p_stable_id",
+            "label": "Protein stable ID",
+            "title": "Protein stable ID",
+            "type": "match"
+        },
+        {
+            "id": "unversioned_stable_id",
+            "target_column": "p_unversioned_stable_id",
+            "label": "Unversioned protein stable ID",
+            "title": "Unversioned protein stable ID",
+            "type": "match"
+        },
+        {
+            "id": "transcript_id",
+            "target_column": "p_transcript_stable_id",
+            "label": "Parent transcript stable ID",
+            "title": "Parent transcript stable ID",
+            "type": "match"
+        },
+        {
+            "id": "source_transcript_id",
+            "target_column": "p_transcript_id",
+            "label": "Parent transcript ID as stored",
+            "title": "Parent transcript ID as stored",
+            "type": "match"
+        },
+        {
+            "id": "gene_id",
+            "target_column": "p_gene_id",
+            "label": "Parent gene ID",
+            "title": "Parent gene ID",
+            "type": "match"
+        }
+    ],
+    "filter_groups": [
+        {
+            "group_id": "genomes",
+            "group_label": "Genomes",
+            "filters": [
+                {"id": "species_scientific_name"},
+                {"id": "genome"},
+                {"id": "assembly"},
+                {"id": "taxon"}
+            ]
+        },
+        {
+            "group_id": "proteins",
+            "group_label": "Protein filters",
+            "filters": [
+                {"id": "stable_id"},
+                {"id": "unversioned_stable_id"},
+                {"id": "transcript_id"},
+                {"id": "source_transcript_id"},
+                {"id": "gene_id"}
+            ]
+        }
+    ],
+    "columns": [
+        {"name": "p_stable_id", "label": "Protein stable ID"},
+        {"name": "p_unversioned_stable_id", "label": "Unversioned protein stable ID"},
+        {"name": "p_version", "label": "Protein version"},
+        {"name": "p_transcript_stable_id", "label": "Parent transcript stable ID"},
+        {"name": "p_transcript_id", "label": "Parent transcript ID as stored"},
+        {"name": "p_gene_id", "label": "Parent gene ID"},
+        {"name": "p_length", "label": "Protein length (amino acids)"},
+        {"name": "p_family_match_count", "label": "Family match count"},
+        {"name": "p_sequence_checksum", "label": "Protein sequence checksum"},
+        {"name": "p_organism_scientific_name", "label": "Species"},
+        {"name": "p_assembly_accession_id", "label": "Assembly accession"},
+        {"name": "p_species_taxon_id", "label": "Taxon ID"},
+        {"name": "p_genome_uuid", "label": "Genome UUID"},
+        {"name": "p_type", "label": "Feature type"},
+        {"name": "p_so_term", "label": "Sequence Ontology term"},
+        {"name": "p_product_primary_key", "hidden": true},
+        {"name": "p_external_references", "hidden": true},
+        {"name": "p_family_matches", "hidden": true},
+        {"name": "genome_uuid", "hidden": true}
+    ]
+}
