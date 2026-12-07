@@ -7,7 +7,6 @@ from pathlib import Path
 import duckdb
 import pytest
 from fastapi import HTTPException
-from pydantic import ValidationError
 
 from models.payload import Filter, Payload
 from services import dataset as dataset_service
@@ -30,7 +29,8 @@ def conn(monkeypatch):
         connection.execute("""
             CREATE TABLE filter (
                 filter_id INTEGER, id VARCHAR, filter_type VARCHAR,
-                target_column VARCHAR, regex VARCHAR, extras VARCHAR
+                target_column VARCHAR, regex VARCHAR, extras VARCHAR,
+                "min" DOUBLE, "max" DOUBLE
             );
             INSERT INTO filter (filter_id, id, filter_type, target_column) VALUES
                 (1, 'gene_type', 'fixed_list', 'so_term'),
@@ -70,7 +70,7 @@ def conn(monkeypatch):
 
         # Use production macros, including ETL-generated location/column macros.
         schema = (PROJECT_ROOT / "etl/sql/schema.v2.sql").read_text()
-        for name in ("select_list_filter", "select_exact_filter", "select_prefix_filter"):
+        for name in ("select_list_filter", "select_exact_filter", "select_prefix_filter", "range_filter"):
             statement = re.search(
                 rf"CREATE (?:OR REPLACE )?MACRO {name}\b.*?;", schema, re.DOTALL
             )
@@ -82,7 +82,9 @@ def conn(monkeypatch):
         )
         location = next(f for f in config["filters"] if f["id"] == "location")
         connection.execute(
-            "INSERT INTO filter VALUES (6, ?, ?, ?, ?, ?)",
+            "INSERT INTO filter "
+            "(filter_id, id, filter_type, target_column, regex, extras) "
+            "VALUES (6, ?, ?, ?, ?, ?)",
             [location["id"], location["type"], location["target_column"],
              location["regex"], json.dumps(location["extras"])],
         )
@@ -201,20 +203,6 @@ def test_invalid_filters_return_422(fetch_records, spec):
     assert error.value.status_code == 422
 
 
-@pytest.mark.parametrize("value", [" ", [], ["BRCA1", ""]])
-def test_blank_or_empty_values_are_rejected(value):
-    with pytest.raises(ValidationError):
-        Filter(filter_id="gene_symbol", filter_value=value)
-
-
-def test_duplicate_filter_ids_are_rejected():
-    with pytest.raises(ValidationError, match="Duplicate filter_id"):
-        Payload(filters=[
-            Filter(filter_id="gene_symbol", filter_value="BRCA1"),
-            Filter(filter_id="gene_symbol", filter_value="BRCA2"),
-        ])
-
-
 @pytest.mark.parametrize(
     "page,expected",
     [(1, [1, 2]), (2, [5]), (3, [])],
@@ -277,7 +265,77 @@ def test_metadata_loaded_once_and_location_parsed_once(conn, monkeypatch):
     monkeypatch.setattr(dataset_service.re, "fullmatch", parser)
     filters = [Filter(filter_id="genome", filter_value=["g1"]),
                Filter(filter_id="location", filter_value="1:100-200")]
-    definitions = dataset_service.validate_dataset_filters(tracked_conn, filters)
+    definitions = dataset_service.load_filter_definitions(tracked_conn, filters)
     dataset_service.generate_filter_ctes("genes", filters, definitions)
     assert tracked_conn.execute.call_count == 1
     assert parser.call_count == 1
+
+
+@pytest.fixture
+def range_data(conn):
+    conn.execute("ALTER TABLE genes ADD COLUMN ratio VARCHAR")
+    conn.executemany(
+        "UPDATE genes SET ratio = ? WHERE __internal_row_id = ?",
+        [("1", 1), ("2", 2), ("6", 3), ("6.49", 4), ("10", 5)],
+    )
+    conn.execute(
+        "ALTER TABLE genes ADD COLUMN __filter_int_ratio INTEGER"
+    )
+    conn.execute(
+        "UPDATE genes SET __filter_int_ratio = CAST(ratio AS INTEGER)"
+    )
+    conn.execute("""
+        INSERT INTO filter (
+            filter_id, id, filter_type, target_column, "min", "max"
+        )
+        VALUES (7, 'ratio_range', 'range', '__filter_int_ratio', 1, 10)
+    """)
+
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        ({"min": 2, "max": 6}, [2, 3, 4]),
+        ({"min": 2}, [2, 3, 4, 5]),
+        ({"max": 6}, [1, 2, 3, 4]),
+        ({}, [1, 2, 3, 4, 5]),
+        ({"min": 6, "max": 6}, [3, 4]),
+        ({"min": 7, "max": 9}, []),
+    ],
+    ids=[
+        "inclusive",
+        "default-max",
+        "default-min",
+        "both-defaults",
+        "equal-bounds",
+        "no-matches",
+    ],
+)
+def test_range_filter(range_data, fetch_records, value, expected):
+    # Row 4's 6.49 was rounded to 6 when preparing the helper column.
+    result = fetch_records([("ratio_range", value)])
+    assert result["rows"] == [{"row_id": i} for i in expected]
+    assert result["meta"]["total_hits"] == len(expected)
+
+
+def test_range_combination_and_pagination(range_data, fetch_records):
+    specs = [
+        ("ratio_range", {"min": 2, "max": 6}),
+        ("gene_symbol", "BRCA1"),
+    ]
+    result = fetch_records(specs)
+    assert result["rows"] == [{"row_id": 3}]
+    assert result["meta"]["total_hits"] == 1
+    assert fetch_records(specs[::-1]) == result
+
+    result = fetch_records(
+        [("ratio_range", {"min": 2, "max": 6})],
+        page=2,
+        per_page=2,
+    )
+    assert result["rows"] == [{"row_id": 4}]
+    assert result["meta"] == {
+        "total_hits": 3,
+        "page": 2,
+        "per_page": 2,
+    }

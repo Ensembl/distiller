@@ -18,6 +18,22 @@ logger = logging.getLogger(__name__)
 
 schema_version = "v2"
 
+def numeric_filter_column(column: str) -> str:
+    return f"__filter_int_{column}"
+
+
+def get_numeric_filter_columns(filters: list[Filter]) -> dict[str, str]:
+    columns = {
+        filter_def.target_column
+        for filter_def in filters
+        if filter_def.type == "range"
+    }
+    return {
+        column: numeric_filter_column(column)
+        for column in sorted(columns)
+    }
+
+
 REGEX_MACRO_TEMPLATE = """
 CREATE OR REPLACE MACRO {}(table_name, {}) AS TABLE(
     SELECT *
@@ -258,6 +274,10 @@ class DatabaseConfig(BaseDatabase):
                 else:
                     extras_dump = "{}"
 
+                target_column = f.target_column
+                if f.type == "range":
+                    target_column = numeric_filter_column(target_column)
+
                 filter_params = (
                     filter_db_id,
                     group_db_id,
@@ -266,7 +286,7 @@ class DatabaseConfig(BaseDatabase):
                     f.title,
                     f.example,
                     f.type,
-                    f.target_column,
+                    target_column,
                     f.rank,
                     f.min,
                     f.max,
@@ -360,6 +380,18 @@ class Database(BaseDatabase):
     for each file named after the file stem.
     """
 
+    def __init__(
+        self,
+        release_path: Path,
+        release: str,
+        *,
+        source: str,
+        filters: list[Filter],
+    ) -> None:
+        super().__init__(release_path, release)
+        self.source = source
+        self.numeric_columns = get_numeric_filter_columns(filters)
+
     def run(self) -> None:
         for path in self.get_parquet_paths():
             self.load_parquet(path)
@@ -372,6 +404,28 @@ class Database(BaseDatabase):
         if any(column[0].lower() == "__internal_row_id" for column in columns):
             raise ValueError("Source data contains reserved column __internal_row_id")
 
+        numeric_columns = (
+            self.numeric_columns if table_name == self.source else {}
+        )
+        existing_columns = {column[0].lower() for column in columns}
+        if any(
+            helper.lower() in existing_columns
+            for helper in numeric_columns.values()
+        ):
+            raise ValueError("Source data contains a reserved numeric filter column")
+
+        numeric_expressions = []
+        for column, helper in numeric_columns.items():
+            quoted_column = '"' + column.replace('"', '""') + '"'
+            quoted_helper = '"' + helper.replace('"', '""') + '"'
+            numeric_expressions.append(
+                f"CAST({quoted_column} AS INTEGER) AS {quoted_helper}"
+            )
+        extra_columns = "".join(
+            f",\n              {expression}"
+            for expression in numeric_expressions
+        )
+
         quoted_table = '"' + table_name.replace('"', '""') + '"'
 
         # Create a sequence for the internal row ID
@@ -382,7 +436,7 @@ class Database(BaseDatabase):
             CREATE TABLE {quoted_table} AS
             SELECT
               nextval('__internal_row_id_seq') AS __internal_row_id,
-              *
+              *{extra_columns}
             FROM read_parquet(?)
             """,
             [str(path)]
