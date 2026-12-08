@@ -1,0 +1,12 @@
+[
+    {
+        "name": "exons",
+        "path": "../../ensembl-biomart-proxy/data/release_1/genome_uuid=*/exons/*_exons.parquet",
+        "create_columns": [
+            {
+                "name": "e_slice_strand_code",
+                "command": "CASE e_slice_strand_value WHEN 1 THEN 'forward' WHEN -1 THEN 'reverse' END"
+            }
+        ]
+    }
+]

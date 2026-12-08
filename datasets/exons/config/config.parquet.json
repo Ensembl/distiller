@@ -1,0 +1,153 @@
+{
+    "info": {
+        "id": "exon_view",
+        "name": "Exon dataset",
+        "source": "exons",
+        "url_name": "exons",
+        "include_remaining_columns": true
+    },
+    "filters": [
+        {
+            "id": "species_scientific_name",
+            "target_column": "e_organism_scientific_name",
+            "label": "e_organism_scientific_name",
+            "title": "Species",
+            "type": "fixed_list"
+        },
+        {
+            "id": "genome",
+            "target_column": "e_genome_uuid",
+            "label": "concat(e_organism_scientific_name, ' - ', e_assembly_accession_id)",
+            "title": "Genome",
+            "type": "fixed_list"
+        },
+        {
+            "id": "assembly",
+            "target_column": "e_assembly_accession_id",
+            "label": "e_assembly_accession_id",
+            "title": "Assembly accession",
+            "type": "fixed_list"
+        },
+        {
+            "id": "taxon",
+            "target_column": "e_species_taxon_id",
+            "label": "Taxon ID",
+            "title": "Taxon ID",
+            "type": "match"
+        },
+        {
+            "id": "stable_id",
+            "target_column": "e_stable_id",
+            "label": "Exon stable ID",
+            "title": "Exon stable ID",
+            "type": "match"
+        },
+        {
+            "id": "unversioned_stable_id",
+            "target_column": "e_unversioned_stable_id",
+            "label": "Unversioned exon stable ID",
+            "title": "Unversioned exon stable ID",
+            "type": "match"
+        },
+        {
+            "id": "transcript_id",
+            "target_column": "e_transcript_id",
+            "label": "Parent transcript ID",
+            "title": "Parent transcript ID",
+            "type": "match"
+        },
+        {
+            "id": "gene_id",
+            "target_column": "e_gene_id",
+            "label": "Parent gene ID",
+            "title": "Parent gene ID",
+            "type": "match"
+        },
+        {
+            "id": "region_name",
+            "target_column": "e_slice_region_name",
+            "label": "Region name",
+            "title": "Region name",
+            "type": "match"
+        },
+        {
+            "id": "strand",
+            "target_column": "e_slice_strand_code",
+            "label": "e_slice_strand_code",
+            "title": "Strand",
+            "type": "fixed_list"
+        },
+        {
+            "id": "location",
+            "target_column": "location",
+            "label": "Genomic location",
+            "title": "Genomic location",
+            "type": "regex",
+            "example": "II:3802-3984",
+            "regex": "(?P<region>[^:]+):(?P<start>\\d+)-(?P<end>\\d+)",
+            "extras": {
+                "fields": [
+                    {"column": "e_slice_region_name", "regex_name": "region", "match": "="},
+                    {"column": "e_slice_location_end", "regex_name": "start", "match": ">="},
+                    {"column": "e_slice_location_start", "regex_name": "end", "match": "<="}
+                ]
+            }
+        }
+    ],
+    "filter_groups": [
+        {
+            "group_id": "genomes",
+            "group_label": "Genomes",
+            "filters": [
+                {"id": "species_scientific_name"}, {"id": "genome"},
+                {"id": "assembly"}, {"id": "taxon"}
+            ]
+        },
+        {
+            "group_id": "exons",
+            "group_label": "Exon filters",
+            "filters": [
+                {"id": "stable_id"}, {"id": "unversioned_stable_id"},
+                {"id": "transcript_id"}, {"id": "gene_id"}
+            ]
+        },
+        {
+            "group_id": "genomic_location",
+            "group_label": "Genomic location",
+            "filters": [{"id": "region_name"}, {"id": "strand"}, {"id": "location"}]
+        }
+    ],
+    "columns": [
+        {"name": "e_stable_id", "label": "Exon stable ID"},
+        {"name": "e_transcript_id", "label": "Parent transcript ID"},
+        {"name": "e_gene_id", "label": "Parent gene ID"},
+        {"name": "e_rank", "label": "Exon rank in transcript"},
+        {"name": "e_unversioned_stable_id", "label": "Unversioned exon stable ID"},
+        {"name": "e_version", "label": "Exon version"},
+        {"name": "e_so_term", "label": "Sequence Ontology term"},
+        {"name": "e_length", "label": "Exon length (bp)"},
+        {"name": "e_organism_scientific_name", "label": "Species"},
+        {"name": "e_assembly_accession_id", "label": "Assembly accession"},
+        {"name": "e_species_taxon_id", "label": "Taxon ID"},
+        {"name": "e_genome_uuid", "label": "Genome UUID"},
+        {"name": "e_slice_region_name", "label": "Region name"},
+        {"name": "e_slice_location_start", "label": "Genomic start (bp)"},
+        {"name": "e_slice_location_end", "label": "Genomic end (bp)"},
+        {"name": "e_slice_strand_code", "label": "Strand"},
+        {"name": "e_slice_strand_value", "label": "Strand value"},
+        {"name": "e_relative_location_start", "label": "Exon start in transcript (including introns)"},
+        {"name": "e_relative_location_end", "label": "Exon end in transcript (including introns)"},
+        {"name": "e_cdna_start", "label": "Exon start in spliced cDNA"},
+        {"name": "e_cdna_end", "label": "Exon end in spliced cDNA"},
+        {"name": "e_phase", "label": "Exon start phase"},
+        {"name": "e_end_phase", "label": "Exon end phase"},
+        {"name": "e_genomic_coding_start", "label": "Exon coding start (genomic, bp)"},
+        {"name": "e_genomic_coding_end", "label": "Exon coding end (genomic, bp)"},
+        {"name": "e_five_prime_utr_start", "label": "Exon 5′ UTR start (genomic, bp)"},
+        {"name": "e_five_prime_utr_end", "label": "Exon 5′ UTR end (genomic, bp)"},
+        {"name": "e_three_prime_utr_start", "label": "Exon 3′ UTR start (genomic, bp)"},
+        {"name": "e_three_prime_utr_end", "label": "Exon 3′ UTR end (genomic, bp)"},
+        {"name": "e_slice_region_id", "hidden": true},
+        {"name": "genome_uuid", "hidden": true}
+    ]
+}
