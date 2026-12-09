@@ -5,7 +5,6 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from typing import Literal, Union, Any
-from math import isfinite
 
 from pydantic import BaseModel, model_validator
 
@@ -71,21 +70,6 @@ class Filter(BaseModel):
                 raise ValueError(f"Filter '{self.id}' regex columns must not be blank")
         elif self.extras is not None or self.regex is not None:
             raise ValueError(f"Filter '{self.id}' only supports regex/extras with type regex")
-        if self.type == "range":
-            if self.min is None or self.max is None:
-                raise ValueError(
-                    f"Range filter '{self.id}' requires min and max"
-                )
-
-            if not (isfinite(self.min) and isfinite(self.max)):
-                raise ValueError(
-                    f"Range filter '{self.id}' requires finite bounds"
-                )
-
-            if self.min > self.max:
-                raise ValueError(
-                    f"Range filter '{self.id}' requires min <= max"
-                )
         return self
 
 

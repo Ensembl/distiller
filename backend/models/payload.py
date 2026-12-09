@@ -6,8 +6,8 @@ class OrderBy(BaseModel):
     order: Literal["ASC","DESC"]
 
 class RangeFilterValue(BaseModel):
-    min: StrictInt | None = None
-    max: StrictInt | None = None
+    min: StrictInt
+    max: StrictInt
 
 class Filter(BaseModel):
     filter_id: StrictStr

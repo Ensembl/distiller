@@ -7,6 +7,7 @@ from pathlib import Path
 import duckdb
 import pytest
 from fastapi import HTTPException
+from pydantic import ValidationError
 
 from models.payload import Filter, Payload
 from services import dataset as dataset_service
@@ -288,7 +289,7 @@ def range_data(conn):
         INSERT INTO filter (
             filter_id, id, filter_type, target_column, "min", "max"
         )
-        VALUES (7, 'ratio_range', 'range', '__filter_int_ratio', 1, 10)
+        VALUES (7, 'ratio_range', 'range', '__filter_int_ratio', 3, 5)
     """)
 
 
@@ -296,17 +297,11 @@ def range_data(conn):
     "value,expected",
     [
         ({"min": 2, "max": 6}, [2, 3, 4]),
-        ({"min": 2}, [2, 3, 4, 5]),
-        ({"max": 6}, [1, 2, 3, 4]),
-        ({}, [1, 2, 3, 4, 5]),
         ({"min": 6, "max": 6}, [3, 4]),
         ({"min": 7, "max": 9}, []),
     ],
     ids=[
         "inclusive",
-        "default-max",
-        "default-min",
-        "both-defaults",
         "equal-bounds",
         "no-matches",
     ],
@@ -316,6 +311,12 @@ def test_range_filter(range_data, fetch_records, value, expected):
     result = fetch_records([("ratio_range", value)])
     assert result["rows"] == [{"row_id": i} for i in expected]
     assert result["meta"]["total_hits"] == len(expected)
+
+
+@pytest.mark.parametrize("bounds", [{"min": 2}, {"max": 6}, {}])
+def test_range_filter_requires_both_bounds(bounds):
+    with pytest.raises(ValidationError):
+        Filter(filter_id="ratio_range", filter_value=bounds)
 
 
 def test_range_combination_and_pagination(range_data, fetch_records):

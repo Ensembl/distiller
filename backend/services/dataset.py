@@ -129,13 +129,13 @@ def load_filter_definitions(conn, filters: List[Filter]) -> dict[str, dict[str, 
         return {}
 
     rows = conn.execute(
-        'SELECT id, filter_type, target_column, regex, extras, "min", "max" FROM filter WHERE id IN ?',
+        'SELECT id, filter_type, target_column, regex, extras FROM filter WHERE id IN ?',
         [[f.filter_id for f in filters]],
     ).fetchall()
     definitions = {
         filter_id: {"type": filter_type, "target_column": target_column, "regex": pattern,
-                    "extras": extras, "min": configured_min, "max": configured_max}
-        for filter_id, filter_type, target_column, pattern, extras, configured_min, configured_max in rows
+                    "extras": extras}
+        for filter_id, filter_type, target_column, pattern, extras in rows
     }
 
     return definitions
@@ -210,12 +210,14 @@ def generate_filter_ctes(source_table: str, filters: List[Filter], definitions: 
                 *get_regex_filter_arguments(f, definition),
             ]
         elif filter_type == "range":
+            value = f.filter_value
+            if not isinstance(value, RangeFilterValue):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Filter '{f.filter_id}' requires a range object",
+                )
             macro = "range_filter"
-            arguments = [
-                previous_table,
-                [target_column],
-                *get_range_filter_arguments(f, definition),
-            ]
+            arguments = [previous_table, [target_column], value.min, value.max]
         else:
             raise HTTPException(status_code=422, detail=f"Filtering with type '{filter_type}' is not supported yet")
 
@@ -227,26 +229,6 @@ def generate_filter_ctes(source_table: str, filters: List[Filter], definitions: 
         previous_table = cte_name
 
     return ",\n".join(ctes), parameters, previous_table
-
-
-def get_range_filter_arguments(f: Filter, definition: dict[str, Any]) -> List[object]:
-    value = f.filter_value
-    if not isinstance(value, RangeFilterValue):
-        raise HTTPException(
-            status_code=422,
-            detail=f"Filter '{f.filter_id}' requires a range object",
-        )
-
-    configured_min = definition["min"]
-    configured_max = definition["max"]
-
-    range_min = configured_min if value.min is None else value.min
-    range_max = configured_max if value.max is None else value.max
-
-    return [
-        max(configured_min, range_min),
-        min(configured_max, range_max),
-    ]
 
 
 def get_regex_filter_arguments(f: Filter, definition: dict[str, Any]) -> List[object]:
