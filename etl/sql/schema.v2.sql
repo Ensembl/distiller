@@ -191,5 +191,5 @@ CREATE OR REPLACE MACRO select_prefix_filter(table_name, column_name, selected_v
 CREATE OR REPLACE MACRO range_filter(table_name, column_name, range_start, range_end) AS TABLE(
     SELECT *
     FROM query_table(table_name)
-    WHERE COLUMNS(column_name)::int between range_start and range_end
+    WHERE COLUMNS(column_name) BETWEEN range_start AND range_end
 );

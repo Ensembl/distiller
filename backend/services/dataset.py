@@ -5,7 +5,7 @@ from core.database import get_db_connection
 from core.config import get_dataset_path
 from typing import Any, List
 from fastapi import HTTPException
-from models.payload import Filter, Payload
+from models.payload import Filter, Payload, RangeFilterValue
 
 
 def is_empty(v) -> bool:
@@ -27,11 +27,9 @@ def fetch_config(dataset_id):
     if db_path is None:
         return "Todo DB path error"
 
-    conn = get_db_connection(db_path)
-
-    result = conn.sql("SELECT json_config FROM dataset_config")
-
-    payload = json.loads(result.fetchone()[0])
+    with get_db_connection(db_path) as conn:
+        result = conn.sql("SELECT json_config FROM dataset_config")
+        payload = json.loads(result.fetchone()[0])
 
     for grp in payload["filter_groups"]:
         for x in range(len(grp["filters"])):
@@ -59,15 +57,26 @@ def generate_records_query(
     else:
         column_call = "default_columns()"
 
+    page = max(page, 1)
+    page_size = max(page_size, 1)
+    offset = (page - 1) * page_size
+
     sort_var = ""
     sort_stmt = "ORDER BY __internal_row_id"
     if sort_by:
         sort_var = f"SET VARIABLE sort_by = list_first(column_mapper([{sort_by}]));"
         sort_stmt = f"ORDER BY COLUMNS(getvariable('sort_by')) {'ASC' if asc else 'DESC'} NULLS LAST, __internal_row_id"
 
-    page = max(page, 1)
-    page_size = max(page_size, 1)
-    offset = (page - 1) * page_size
+        page_source = """
+            SELECT __internal_row_id
+            FROM dataset_view
+            WHERE __internal_row_id IN (
+                SELECT __internal_row_id
+                FROM matched_rows
+            )
+        """
+    else:
+        page_source = "SELECT __internal_row_id FROM matched_rows"
 
     cte_prefix = f"{filter_ctes},\n" if filter_ctes else ""
 
@@ -79,6 +88,12 @@ def generate_records_query(
     matched_rows AS (
         SELECT __internal_row_id
         FROM query_table(?)
+    ),
+    page_ids AS (
+        {page_source}
+        {sort_stmt}
+        LIMIT {page_size}
+        OFFSET {offset}
     )
     SELECT {{
         "columns": ARRAY(
@@ -91,11 +106,9 @@ def generate_records_query(
             FROM dataset_view
             WHERE __internal_row_id IN (
                 SELECT __internal_row_id
-                FROM matched_rows
+                FROM page_ids
             )
             {sort_stmt}
-            LIMIT {page_size}
-            OFFSET {offset}
         ),
         "meta": {{
             'total_hits': (
@@ -110,36 +123,21 @@ def generate_records_query(
     return sql
 
 
-def validate_dataset_filters(conn, filters: List[Filter]) -> dict[str, dict[str, Any]]:
-    """Resolve metadata once and validate request values against ETL-checked definitions."""
+def load_filter_definitions(conn, filters: List[Filter]) -> dict[str, dict[str, Any]]:
+    """Load ETL-validated filter definitions in one query."""
     if not filters:
         return {}
 
     rows = conn.execute(
-        "SELECT id, filter_type, target_column, regex, extras FROM filter WHERE id IN ?",
+        'SELECT id, filter_type, target_column, regex, extras FROM filter WHERE id IN ?',
         [[f.filter_id for f in filters]],
     ).fetchall()
     definitions = {
-        filter_id: {"type": filter_type, "target_column": target_column,
-                    "regex": pattern, "extras": extras}
+        filter_id: {"type": filter_type, "target_column": target_column, "regex": pattern,
+                    "extras": extras}
         for filter_id, filter_type, target_column, pattern, extras in rows
     }
-    for f in filters:
-        definition = definitions.get(f.filter_id)
-        if definition is None:
-            raise HTTPException(status_code=422, detail=f"Unknown filter_id: {f.filter_id}")
 
-        filter_type = definition["type"]
-        if filter_type in ("fixed_list", "user_list"):
-            if not isinstance(f.filter_value, list):
-                raise HTTPException(status_code=422, detail=f"Filter '{f.filter_id}' requires a list of values")
-        elif filter_type in ("match", "prefix", "regex"):
-            if not isinstance(f.filter_value, str):
-                raise HTTPException(status_code=422, detail=f"Filter '{f.filter_id}' requires a single string value")
-            if filter_type == "regex":
-                definition["arguments"] = get_regex_filter_arguments(f, definition)
-        else:
-            raise HTTPException(status_code=422, detail=f"Filter '{f.filter_id}' has unsupported type '{filter_type}'")
     return definitions
 
 
@@ -160,9 +158,28 @@ def generate_filter_ctes(source_table: str, filters: List[Filter], definitions: 
     previous_table = source_table
 
     for index, f in enumerate(filters, start=1):
-        definition = definitions[f.filter_id]
+        definition = definitions.get(f.filter_id)
+        if definition is None:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Unknown filter_id: {f.filter_id}",
+            )
+
         filter_type = definition["type"]
         target_column = definition["target_column"]
+
+        if filter_type in ("fixed_list", "user_list"):
+            if not isinstance(f.filter_value, list):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Filter '{f.filter_id}' requires a list of values",
+                )
+        elif filter_type in ("match", "prefix", "regex"):
+            if not isinstance(f.filter_value, str):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Filter '{f.filter_id}' requires a single string value",
+                )
 
         if filter_type in ("fixed_list", "user_list"):
             macro = "select_list_filter"
@@ -190,8 +207,17 @@ def generate_filter_ctes(source_table: str, filters: List[Filter], definitions: 
             macro = '"' + macro_name.replace('"', '""') + '"'
             arguments = [
                 previous_table,
-                *definition["arguments"],
+                *get_regex_filter_arguments(f, definition),
             ]
+        elif filter_type == "range":
+            value = f.filter_value
+            if not isinstance(value, RangeFilterValue):
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Filter '{f.filter_id}' requires a range object",
+                )
+            macro = "range_filter"
+            arguments = [previous_table, [target_column], value.min, value.max]
         else:
             raise HTTPException(status_code=422, detail=f"Filtering with type '{filter_type}' is not supported yet")
 
@@ -251,8 +277,6 @@ def records(dataset_id: str, payload: Payload | None = None):
     if db_path is None:
         return "Todo DB path error"
 
-    conn = get_db_connection(db_path)
-
     # TODO
     # - Add input model --
     #   - WIP
@@ -263,9 +287,9 @@ def records(dataset_id: str, payload: Payload | None = None):
     # - Add pagination - done
     # - Sorting - done
 
-    try:
+    with get_db_connection(db_path) as conn:
         filters = (payload.filters or []) if payload else []
-        filter_definitions = validate_dataset_filters(conn, filters)
+        filter_definitions = load_filter_definitions(conn, filters)
 
         source_row = conn.execute("SELECT source FROM dataset").fetchone()
         if source_row is None:
@@ -299,5 +323,3 @@ def records(dataset_id: str, payload: Payload | None = None):
         )
         response = json.loads(result.fetchone()[0])
         return response
-    finally:
-        conn.close()
