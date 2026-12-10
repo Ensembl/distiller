@@ -1,4 +1,5 @@
 import logging
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Self
@@ -67,7 +68,7 @@ def _process_value(val: str, type: str, url: str | None, delimiter: str | None):
 
     match type:
         case "string":
-            return f'"{val}"'
+            return json.dumps(str(val))
         case "link":
             return {"label": val, "url": url.format(val)}
         case "array-link":
