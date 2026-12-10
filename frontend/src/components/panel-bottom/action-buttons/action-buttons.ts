@@ -1,5 +1,5 @@
 import { html, css, nothing, LitElement } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
 import './popover';
 
@@ -8,6 +8,8 @@ import {
   renderButtonsColumn
 } from './buttons-column';
 
+import type { ConfigStore } from '../../../state/config-store';
+import type { QueryStore } from '../../../state/query-store';
 import type { ActionView } from '../../../types/action-view';
 
 @customElement('ens-data-distiller-action-buttons')
@@ -32,6 +34,12 @@ export class ActionButtons extends LitElement {
     `
   ];
 
+  @property({ type: Object })
+  configStore!: ConfigStore;
+
+  @property({ type: Object })
+  queryStore!: QueryStore;
+
   @state()
   actionView: ActionView = null;
 
@@ -47,6 +55,8 @@ export class ActionButtons extends LitElement {
       })}
       ${this.actionView ? html`
         <ens-data-distiller-action-buttons-popover
+          .configStore=${this.configStore}
+          .queryStore=${this.queryStore}
           .actionView=${this.actionView}
           .onActionViewChange=${this.#onActionViewChange}
         ></ens-data-distiller-action-buttons-popover>
