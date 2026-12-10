@@ -1,0 +1,139 @@
+{
+    "info":{
+        "id" : "example_dataset_v2",
+        "name":"Popular genomes",
+        "source":"example_v2",
+        "url_name":"popular",
+        "include_remaining_columns" : true,
+    },
+    "filters":[
+        {
+            "id":"genome_uuid",
+            "target_column":"genome_uuid",
+            "label":"Internal ID",
+            "title":"Genome UUID",
+            "type":"user_list"
+        },
+        {
+            "id":"common_name",
+            "target_column":"common_name",
+            "label":"common_name",
+            "title":"Common Name",
+            "type" : "fixed_list",
+            "filter_labels":"common_name"
+        },
+        {
+            "id":"scientific_name",
+            "target_column":"scientific_name",
+            "label":"Scientific name",
+            "title":"Scientific name",
+            "type" : "prefix"
+        },
+        {
+            "id":"location",
+            "target_column":"location",
+            "label":"Location",
+            "title":"Location",
+            "example":"1:100-10000",
+            "regex":"(?P<region>[^:]+):(?P<start>\\d+)-(?P<end>\\d+)",
+            "type":"regex",
+            "extras": {
+                "fields":[
+                    {
+                        "column":"example_region",
+                        "regex_name":"region",
+                        "match":"="
+                    },
+                    {
+                        "column":"example_stop",
+                        "regex_name":"start",
+                        "match":">="
+	               },
+	               {
+                        "column":"example_start",
+                        "regex_name":"end",
+                        "match":"<="
+	               }
+                ]
+            }
+        },
+        {
+            "id":"taxon",
+            "target_column":"species_taxonomy_id",
+            "label":"Taxonomy Id",
+            "title":"Taxonomy Id",
+            "type":"match"
+        },
+        {
+            "id":"tran_per_gene",
+            "target_column":"coding_stats_coding_transcripts_per_gene",
+            "label":"Min",
+            "title":"Coding Transcripts Per Gene",
+            "type" : "range",
+            "min":1,
+            "max":10
+        }
+    ],
+    "filter_groups" : [
+            {
+                "group_id": "default",
+                "group_label": "Genome Filters",
+                "filters":[
+                    { "id" : "genome_uuid" },
+                    { "id" : "common_name" },
+                    { "id": "scientific_name"}
+                ]
+            },
+            {
+                "group_id":"extras",
+                "group_label":"Other Filters",
+                "filters":[
+                    {"id": "location" },
+                    {
+                        "id":"taxon"
+                    },
+                    {"id":"tran_per_gene"}
+                ]
+            }
+    ],
+    "columns":[
+        {
+            "name":"genome_uuid",
+            "enambled":true,
+            "sortable": false,
+            "label" : "Internal Id",
+            "type":"link",
+            "url":"https://www.ensembl.org/genome/{}"
+        },
+        {
+            "name":"common_name",
+            "sortable":true
+        },
+        {
+            "name":"scientific_name",
+            "sortable":true
+        },
+        {
+            "name":"assembly_stats_contig_n50",
+            "label":"Contig N50",
+            "sortable":true
+        },
+        {
+            "name":"assembly_stats_gc_percentage",
+            "label":"% GC",
+            "sortable":true
+        },
+        {
+            "name":"organism_id",
+            "hidden": true
+        },
+        {
+            "name":"stats_error",
+            "hidden": true
+        },
+        {
+            "name":"example_objects_error",
+            "hidden":true
+        }
+    ]
+}
