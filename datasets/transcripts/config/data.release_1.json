@@ -6,10 +6,6 @@
             {
                 "name": "t_slice_strand_code",
                 "command": "CASE t_slice_strand_value WHEN 1 THEN 'forward' WHEN -1 THEN 'reverse' END"
-            },
-            {
-                "name": "t_canonical_status",
-                "command": "CASE t_canonical WHEN TRUE THEN 'Canonical' WHEN FALSE THEN 'Non-canonical' ELSE 'Unspecified' END"
             }
         ]
     }

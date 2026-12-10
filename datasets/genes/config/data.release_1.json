@@ -6,10 +6,6 @@
             {
                 "name": "gen_alt_symbols",
                 "command": "array_to_string(alternative_symbols, ',')"
-            },
-            {
-                "name": "slice_strand_code",
-                "command": "CASE slice_strand_value WHEN 1 THEN 'forward' WHEN -1 THEN 'reverse' END"
             }
         ]
     }

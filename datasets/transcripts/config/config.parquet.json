@@ -12,7 +12,7 @@
             "target_column": "t_organism_scientific_name",
             "label": "t_organism_scientific_name",
             "title": "Species",
-            "type": "fixed_list"
+            "type": "prefix"
         },
         {
             "id": "genome",
@@ -128,7 +128,7 @@
     "filter_groups": [
         {
             "group_id": "genomes",
-            "group_label": "Genomes",
+            "group_label": "Genome Filters",
             "filters": [
                 {
                     "id": "species_scientific_name"
@@ -142,8 +142,8 @@
             ]
         },
         {
-            "group_id": "transcripts",
-            "group_label": "Transcript filters",
+            "group_id": "filters",
+            "group_label": "Additional Filters",
             "filters": [
                 {
                     "id": "stable_id"
@@ -162,13 +162,7 @@
                 },
                 {
                     "id": "canonical"
-                }
-            ]
-        },
-        {
-            "group_id": "genomic_location",
-            "group_label": "Genomic location",
-            "filters": [
+                },
                 {
                     "id": "region_name"
                 },

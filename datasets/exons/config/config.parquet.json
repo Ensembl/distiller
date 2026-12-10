@@ -12,7 +12,7 @@
             "target_column": "e_organism_scientific_name",
             "label": "e_organism_scientific_name",
             "title": "Species",
-            "type": "fixed_list"
+            "type": "prefix"
         },
         {
             "id": "genome",
@@ -97,24 +97,48 @@
     "filter_groups": [
         {
             "group_id": "genomes",
-            "group_label": "Genomes",
+            "group_label": "Genome Filters",
             "filters": [
-                {"id": "species_scientific_name"}, {"id": "genome"},
-                {"id": "assembly"}, {"id": "taxon"}
+                {
+                    "id": "species_scientific_name"
+                },
+                {
+                    "id": "genome"
+                },
+                {
+                    "id": "assembly"
+                },
+                {
+                    "id": "taxon"
+                }
             ]
         },
         {
-            "group_id": "exons",
-            "group_label": "Exon filters",
+            "group_id": "filters",
+            "group_label": "Additional Filters",
             "filters": [
-                {"id": "stable_id"}, {"id": "unversioned_stable_id"},
-                {"id": "transcript_id"}, {"id": "gene_id"}
+                {
+                    "id": "stable_id"
+                },
+                {
+                    "id": "unversioned_stable_id"
+                },
+                {
+                    "id": "transcript_id"
+                },
+                {
+                    "id": "gene_id"
+                },
+                {
+                    "id": "region_name"
+                },
+                {
+                    "id": "strand"
+                },
+                {
+                    "id": "location"
+                }
             ]
-        },
-        {
-            "group_id": "genomic_location",
-            "group_label": "Genomic location",
-            "filters": [{"id": "region_name"}, {"id": "strand"}, {"id": "location"}]
         }
     ],
     "columns": [
