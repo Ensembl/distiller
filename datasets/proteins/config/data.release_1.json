@@ -1,0 +1,12 @@
+[
+    {
+        "name": "proteins",
+        "path": "../../ensembl-biomart-proxy/data/release_1/genome_uuid=*/proteins/*_proteins.parquet",
+        "create_columns": [
+            {
+                "name": "p_family_match_count",
+                "command": "len(p_family_matches)"
+            }
+        ]
+    }
+]

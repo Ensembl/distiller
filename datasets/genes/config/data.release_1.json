@@ -1,0 +1,12 @@
+[
+    {
+        "name": "genes",
+        "path": "../../ensembl-biomart-proxy/data/release_1/genome_uuid=*/genes/*_genes.parquet",
+        "create_columns": [
+            {
+                "name": "gen_alt_symbols",
+                "command": "array_to_string(alternative_symbols, ',')"
+            }
+        ]
+    }
+]
