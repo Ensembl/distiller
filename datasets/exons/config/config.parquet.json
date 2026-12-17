@@ -38,29 +38,29 @@
         {
             "id": "stable_id",
             "target_column": "e_stable_id",
-            "label": "Exon stable ID",
-            "title": "Exon stable ID",
+            "label": "Stable ID",
+            "title": "Stable ID",
             "type": "match"
         },
         {
             "id": "unversioned_stable_id",
             "target_column": "e_unversioned_stable_id",
-            "label": "Unversioned exon stable ID",
-            "title": "Unversioned exon stable ID",
+            "label": "Unversioned Stable ID",
+            "title": "Unversioned Stable ID",
             "type": "match"
         },
         {
             "id": "transcript_id",
             "target_column": "e_transcript_id",
-            "label": "Parent transcript ID",
-            "title": "Parent transcript ID",
+            "label": "Transcript Stable ID",
+            "title": "Transcript Stable ID",
             "type": "match"
         },
         {
             "id": "gene_id",
             "target_column": "e_gene_id",
-            "label": "Parent gene ID",
-            "title": "Parent gene ID",
+            "label": "Gene Stable ID",
+            "title": "Gene Stable ID",
             "type": "match"
         },
         {
@@ -80,8 +80,8 @@
         {
             "id": "location",
             "target_column": "location",
-            "label": "Genomic location",
-            "title": "Genomic location",
+            "label": "Location",
+            "title": "Location",
             "type": "regex",
             "example": "II:3802-3984",
             "regex": "(?P<region>[^:]+):(?P<start>\\d+)-(?P<end>\\d+)",
@@ -99,45 +99,23 @@
             "group_id": "genomes",
             "group_label": "Genome Filters",
             "filters": [
-                {
-                    "id": "species_scientific_name"
-                },
-                {
-                    "id": "genome"
-                },
-                {
-                    "id": "assembly"
-                },
-                {
-                    "id": "taxon"
-                }
+                {"id": "species_scientific_name"},
+                {"id": "genome"},
+                {"id": "assembly"},
+                {"id": "taxon"}
             ]
         },
         {
             "group_id": "filters",
             "group_label": "Additional Filters",
             "filters": [
-                {
-                    "id": "stable_id"
-                },
-                {
-                    "id": "unversioned_stable_id"
-                },
-                {
-                    "id": "transcript_id"
-                },
-                {
-                    "id": "gene_id"
-                },
-                {
-                    "id": "region_name"
-                },
-                {
-                    "id": "strand"
-                },
-                {
-                    "id": "location"
-                }
+                {"id": "stable_id"},
+                {"id": "unversioned_stable_id"},
+                {"id": "transcript_id"},
+                {"id": "gene_id"},
+                {"id": "region_name"},
+                {"id": "strand"},
+                {"id": "location"}
             ]
         }
     ],
@@ -171,7 +149,6 @@
         {"name": "e_five_prime_utr_end", "label": "Exon 5′ UTR end (genomic, bp)"},
         {"name": "e_three_prime_utr_start", "label": "Exon 3′ UTR start (genomic, bp)"},
         {"name": "e_three_prime_utr_end", "label": "Exon 3′ UTR end (genomic, bp)"},
-        {"name": "e_slice_region_id", "hidden": true},
-        {"name": "genome_uuid", "hidden": true}
+        {"name": "e_slice_region_id", "hidden": true}
     ]
 }

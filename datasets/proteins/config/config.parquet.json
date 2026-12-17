@@ -38,37 +38,44 @@
         {
             "id": "stable_id",
             "target_column": "p_stable_id",
-            "label": "Protein stable ID",
-            "title": "Protein stable ID",
+            "label": "Stable ID",
+            "title": "Stable ID",
             "type": "match"
         },
         {
             "id": "unversioned_stable_id",
             "target_column": "p_unversioned_stable_id",
-            "label": "Unversioned protein stable ID",
-            "title": "Unversioned protein stable ID",
+            "label": "Unversioned Stable ID",
+            "title": "Unversioned Stable ID",
             "type": "match"
         },
         {
             "id": "transcript_id",
             "target_column": "p_transcript_stable_id",
-            "label": "Parent transcript stable ID",
-            "title": "Parent transcript stable ID",
+            "label": "Transcript Stable ID",
+            "title": "Transcript Stable ID",
             "type": "match"
         },
         {
             "id": "source_transcript_id",
             "target_column": "p_transcript_id",
-            "label": "Parent transcript ID as stored",
-            "title": "Parent transcript ID as stored",
+            "label": "Unversioned Transcript Stable ID",
+            "title": "Unversioned Transcript Stable ID",
             "type": "match"
         },
         {
             "id": "gene_id",
             "target_column": "p_gene_id",
-            "label": "Parent gene ID",
-            "title": "Parent gene ID",
+            "label": "Gene Stable ID",
+            "title": "Gene Stable ID",
             "type": "match"
+        },
+        {
+            "id": "p_length",
+            "target_column": "p_length",
+            "label": "Protein Length",
+            "title": "Protein Length",
+            "type": "range"
         }
     ],
     "filter_groups": [
@@ -76,39 +83,22 @@
             "group_id": "genomes",
             "group_label": "Genome Filters",
             "filters": [
-                {
-                    "id": "species_scientific_name"
-                },
-                {
-                    "id": "genome"
-                },
-                {
-                    "id": "assembly"
-                },
-                {
-                    "id": "taxon"
-                }
+                {"id": "species_scientific_name"},
+                {"id": "genome"},
+                {"id": "assembly"},
+                {"id": "taxon"}
             ]
         },
         {
             "group_id": "filters",
             "group_label": "Additional Filters",
             "filters": [
-                {
-                    "id": "stable_id"
-                },
-                {
-                    "id": "unversioned_stable_id"
-                },
-                {
-                    "id": "transcript_id"
-                },
-                {
-                    "id": "source_transcript_id"
-                },
-                {
-                    "id": "gene_id"
-                }
+                {"id": "stable_id"},
+                {"id": "unversioned_stable_id"},
+                {"id": "transcript_id"},
+                {"id": "source_transcript_id"},
+                {"id": "gene_id"},
+                {"id": "p_length"}
             ]
         }
     ],
@@ -130,7 +120,6 @@
         {"name": "p_so_term", "label": "Sequence Ontology term"},
         {"name": "p_product_primary_key", "hidden": true},
         {"name": "p_external_references", "hidden": true},
-        {"name": "p_family_matches", "hidden": true},
-        {"name": "genome_uuid", "hidden": true}
+        {"name": "p_family_matches", "hidden": true}
     ]
 }
