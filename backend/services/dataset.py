@@ -222,6 +222,9 @@ def generate_filter_ctes(source_table: str, filters: List[Filter], definitions: 
             raise HTTPException(status_code=422, detail=f"Filtering with type '{filter_type}' is not supported yet")
 
         placeholders = ", ".join("?" for _ in arguments)
+        if filter_type in ("match", "prefix"):
+            placeholders += " COLLATE NOCASE"
+
         cte_name = f"filtered_step_{index}"
         ctes.append(f"{cte_name} AS (SELECT * FROM {macro} ({placeholders}))")
 

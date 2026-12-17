@@ -131,10 +131,10 @@ def fetch_records(conn, monkeypatch):
 @pytest.mark.parametrize(
     "spec,expected",
     [
-        (("gene_symbol", "BRCA1"), [1, 3]),
+        (("gene_symbol", "brca1"), [1, 3]),
         (("gene_type", ["protein_coding", "lncRNA"]), [1, 2, 3, 5]),
         (("symbols", ["BRCA1", "BRCA1", "BRCA2", "absent"]), [1, 2, 3]),
-        (("symbol_prefix", "BR"), [1, 2, 3]),
+        (("symbol_prefix", "bR"), [1, 2, 3]),
         # Inclusive overlap at both ends; the X-region row must not match.
         (("location", "1:200-300"), [1, 2, 3, 5]),
     ],
@@ -154,8 +154,8 @@ def test_prefix_treats_wildcards_literally(conn, fetch_records):
     assert fetch_records([("symbol_prefix", "BR_%")])["rows"] == [{"row_id": 6}]
 
 
-@pytest.mark.parametrize("value", ["BRCA", "brca1", "' OR TRUE --"])
-def test_match_is_exact_case_sensitive_and_parameterised(fetch_records, value):
+@pytest.mark.parametrize("value", ["BRCA", "' OR TRUE --"])
+def test_match_requires_full_value_and_is_parameterised(fetch_records, value):
     result = fetch_records([("gene_symbol", value)])
     assert result["rows"] == []
     assert result["meta"]["total_hits"] == 0
