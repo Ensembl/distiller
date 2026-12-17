@@ -488,7 +488,7 @@ export class TopPanel extends LitElement {
           @change=${(event: CustomEvent<string[]>) => this.#onFixedListFilterChange(filter.id, event.detail)}
         ></ens-data-distiller-fixed-list-filter>
       `;    
-    } else if (filter.type === 'match') {
+    } else if (filter.type === 'match' || filter.type === 'prefix') {
       const selectedFilter = this.queryStore.state.selectedFilters[filter.id];
       const value = selectedFilter?.type === 'match'
         ? selectedFilter.value
