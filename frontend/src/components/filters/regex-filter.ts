@@ -21,6 +21,28 @@ export class RegexFilter extends LitElement {
   @property({ type: Object })
   filterData: RegexFilterType | null = null;
 
+  @property({ type: String })
+  value = '';
+
+  onChange(event: Event) {
+    if (!this.filterData) {
+      return;
+    }
+
+    const target = event.target as HTMLInputElement;
+    const value = target.value.trim();
+    const pattern = new RegExp(`^(?:${this.filterData.regex})$`);
+
+    if (value && !pattern.test(value)) {
+      return;
+    }
+
+    const outgoingEvent = new CustomEvent('change', {
+      detail: value
+    });
+    this.dispatchEvent(outgoingEvent);
+  }
+
   render() {
     if (!this.filterData) {
       return null;
@@ -31,6 +53,8 @@ export class RegexFilter extends LitElement {
         appearance="shaded"
         placeholder=${this.filterData.example}
         .label=${this.filterData.label}
+        .value=${this.value}
+        @change=${this.onChange}
       ></ens-input>
     `;
   }

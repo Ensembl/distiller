@@ -20,6 +20,14 @@ export type MatchStringFilter = {
   label: string;
 };
 
+export type PrefixStringFilter = {
+  type: 'prefix';
+  id: string;
+  title: string;
+  label: string;
+};
+
+
 // UI equivalent: an input of type text, potentially with client-side validation
 export type RegexFilter = {
   type: 'regex';
@@ -48,6 +56,7 @@ export type RangeFilter = {
 export type Filter =
   | FixedListFilter
   | MatchStringFilter
+  | PrefixStringFilter
   | RegexFilter
   | RangeFilter;
 

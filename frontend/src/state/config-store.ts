@@ -66,7 +66,9 @@ export const createConfigStore = () => {
 
       // select the first filter group by default
       const firstFilterGroup = filterGroups[0];
-      this.setSelectedFilterGroupId(firstFilterGroup.id);
+      if (firstFilterGroup) {
+        this.setSelectedFilterGroupId(firstFilterGroup.id);
+      }
     },
 
     setColumns(columns: TableColumn[]) {

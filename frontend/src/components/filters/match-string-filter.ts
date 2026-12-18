@@ -4,7 +4,14 @@ import { customElement } from 'lit/decorators.js';
 
 import '@ensembl/ensembl-elements-common/components/input/input.js';
 
-import type { MatchStringFilter as MatchStringFilterType } from '../../types/filters';
+import type {
+  MatchStringFilter as MatchStringFilterType,
+  PrefixStringFilter as PrefixStringFilterType
+} from '../../types/filters';
+
+type AdmissibleFilterType =
+  | MatchStringFilterType
+  | PrefixStringFilterType
 
 @customElement('ens-data-distiller-match-string-filter')
 export class MatchStringFilter extends LitElement {
@@ -19,7 +26,19 @@ export class MatchStringFilter extends LitElement {
   `;
 
   @property({ type: Object })
-  filterData: MatchStringFilterType | null = null;
+  filterData: AdmissibleFilterType | null = null;
+
+  @property({ type: String })
+  value = '';
+
+  onChange(event: Event) {
+    const target = event.target as HTMLInputElement;
+
+    const outgoingEvent = new CustomEvent('change', {
+      detail: target.value.trim()
+    });
+    this.dispatchEvent(outgoingEvent);
+  }
 
   render() {
     if (!this.filterData) {
@@ -30,6 +49,8 @@ export class MatchStringFilter extends LitElement {
       <ens-input
         appearance="shaded"
         .label=${this.filterData.label}
+        .value=${this.value}
+        @change=${this.onChange}
       ></ens-input>
     `;
   }

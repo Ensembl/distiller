@@ -1,7 +1,6 @@
 import { html, css, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import '@ensembl/ensembl-elements-common/components/button/button.js';
 import '@ensembl/ensembl-elements-common/components/select/select.js';
 
 import type { ConfigStore } from '../../state/config-store';
@@ -11,7 +10,8 @@ export class TopPanel extends LitElement {
   static styles = css`
     :host {
       display: grid;
-      grid-template-columns: [title] auto [datasets] auto [download] 1fr;
+      grid-template-columns: [title] auto [datasets] auto;
+      justify-content: start;
       column-gap: 50px;
       align-items: center;
       height: 72px;
@@ -31,10 +31,6 @@ export class TopPanel extends LitElement {
 
     .datasets-label {
       font-weight: var(--font-weight-light);
-    }
-
-    .download {
-      justify-self: end;
     }
   `;
 
@@ -100,9 +96,6 @@ export class TopPanel extends LitElement {
           </select>
         </ens-select>
       </label>
-      <ens-button class="download">
-        Download data
-      </ens-button>
     `;
   }
 }
