@@ -126,7 +126,7 @@ def run_etl() -> None:
     ).run()
 
     print("Stage 5: Copying data to DuckDB")
-    with Database(release_path, cli.release) as database:
+    with Database(release_path, cli.release, source=config.info.source, filters=config.filters) as database:
         database.run()
 
     print("Stage 6: Creating final DuckDB configurations")
